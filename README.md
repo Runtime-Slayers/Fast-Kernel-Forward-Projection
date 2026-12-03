@@ -11,7 +11,7 @@
 [![CI](https://img.shields.io/badge/Tests-Pytest%20Verified-0d9488?style=for-the-badge&logo=pytest&logoColor=white)](.github/workflows/ci.yml)
 [![Base Paper](https://img.shields.io/badge/Grounded%20In-Nature%20Communications%202026-7c3aed?style=for-the-badge)](https://doi.org/10.1038/s41467-026-69161-1)
 
-*Bhavanam Rajendra, Boddu Saran, Varshita K, Muthuraman ramanathan,  Sevita, and P. Likith — Team 8, Semester 6, Amrita Vishwa Vidyapeetham (Coimbatore, India)*
+*Bhavanam Rajendra, Boddu Saran, Varshita K, Muthuraman ramanathan,  Sevita, and P. Likith —  Semester 6, Amrita Vishwa Vidyapeetham (Coimbatore, India)*
 
 </div>
 

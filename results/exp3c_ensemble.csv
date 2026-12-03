@@ -1,0 +1,6 @@
+sweep,value,method,acc_str,acc_mean,time_str
+ensemble_E,1,FK-FP v2,86.7,86.65,2.58
+ensemble_E,2,FK-FP v2,87.2,87.15,5.19
+ensemble_E,3,FK-FP v2,87.1,87.1,7.44
+ensemble_E,5,FK-FP v2,87.2,87.2,12.16
+ensemble_E,7,FK-FP v2,86.8,86.8,16.88

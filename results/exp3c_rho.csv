@@ -1,0 +1,6 @@
+sweep,value,method,acc_str,acc_mean
+label_gain_rho,0.5,FK-FP v2,86.6,86.6
+label_gain_rho,1.0,FK-FP v2,86.7,86.65
+label_gain_rho,1.5,FK-FP v2,86.8,86.75
+label_gain_rho,2.0,FK-FP v2,86.7,86.7
+label_gain_rho,3.0,FK-FP v2,86.1,86.05000000000001

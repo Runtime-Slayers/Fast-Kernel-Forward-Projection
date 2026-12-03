@@ -1,0 +1,301 @@
+% ============================================================================
+% DISCUSSION (unnumbered bold heading, base-paper style)
+% ============================================================================
+\section{Discussion}
+
+Fast-Kernel FP v2 demonstrates that the four bottlenecks of base FP identified in our
+preceding report --- collinearity, non-invertible targets, unfavourable inversion scaling
+and static batch rigidity --- can be resolved \emph{and} translated into consistent
+empirical gains, provided the conditioning and regularisation choices are themselves made
+data-driven. The lesson of the v1$\rightarrow$v2 iteration is methodological as much as
+architectural: a modification that is mathematically sound (row-wise normalisation) can
+still destroy task-critical information (ECG amplitude, $k$-mer scale), and the remedy
+must be an explicit, validated selection rule rather than a global default. Because every
+v2 mechanism --- conditioning, targets, penalties, ensembling --- remains closed-form and
+retrograde-free, the biological-plausibility argument of the base paper is preserved:
+weights are still computed from pre-synaptic activity and labels only, in one forward
+pass.
+
+Three limitations remain. First, projection ensembling multiplies training cost by $E$;
+although $E = 3$ already captures most of the benefit (Fig.~\ref{fig:ablation}C) and v2
+remains an order of magnitude cheaper than backpropagation, single-pass deployments may
+prefer $E = 1$ with \FS{} conditioning. Second, the dual branch retains the $N$-row
+support set when an implicit (RBF) kernel is selected; while this is lightweight precisely
+because the branch runs only when $N < m$, truly infinite-stream deployments should use
+Nystr\"om approximations as in the head. Third, closed-form FP-family training is still
+confined to feed-forward and convolutional topologies; recurrent extensions remain open,
+as flagged in ref.~\cite{oshea2026fp}.
+
+% ============================================================================
+% METHODS
+% ============================================================================
+\section{Methods}
+
+\subsection{Notation and problem setup}
+
+We consider a supervised dataset $\Dcal = \{(\bm{x}_i, \bm{y}_i)\}_{i=1}^{N}$, assembled
+row-wise into $X \in \R^{N \times m_0}$ and one-hot labels $Y \in \R^{N \times m_L}$. The
+network has $L$ forward-projection layers with widths $m_1, \dots, m_L$; activations
+$A_l = f_l(Z_l)$ with $f_l = \ReLU$ unless stated; and, at layer $l$, incoming
+activations $A_{l-1} \in \R^{N \times m}$ with $m \equiv m_{l-1}$. All quantities,
+shapes and lifecycle phases follow the complete nomenclature table of
+ref.~\cite{team8report} (Supplementary Section S1).
+
+\subsection{Adaptive Feature Conditioning}
+\label{sec:afc}
+
+\paragraph{Mode FS (feature standardisation).} Given token-level features
+$A_{l-1} \in \R^{n \times m}$ (for convolutional layers, rows are convolutional patches),
+compute the empirical mean $\mu_{l-1} \in \R^{1\times m}$ and variance $\sigma^2_{j}$ of
+each column over all $n$ tokens, shrink the variance toward its mean
+\begin{equation}
+    \hat\sigma_j^2 \;=\; (1 - s)\,\sigma^2_j \;+\; s\,\overline{\sigma^2} + \epsilon,
+    \qquad s = 0.1,\; \epsilon = 10^{-2},
+    \label{eq:fs}
+\end{equation}
+and apply $\hat A_{l-1} = (A_{l-1} - \mathbf{1}\mu_{l-1})\,\diag(\hat\sigma^{-1})$.
+Training statistics are cached and frozen for inference. FS removes the non-zero mean and
+variance imbalance induced by $\ReLU$ (the rank-collapse problem of base FP) while
+\emph{preserving} the relative amplitude ordering between features --- the property that
+row-wise LayerNorm destroys and that ECG morphology and nucleotide $k$-mer models require.
+
+\paragraph{Mode LN.} Row-wise layer normalisation~\cite{ba2016layernorm} exactly as in
+ref.~\cite{team8report}: per-sample zero-mean, unit-variance rescaling (Supplementary
+Equation S2). LN is preferred for very wide dense layers and for
+distribution-shifted rows.
+
+\paragraph{Mode ZCA.} The spectral-shrinkage fractional ZCA whitening of
+ref.~\cite{team8report} (eigenvalue floor at $0.5\,\overline{\lambda}$, power $0.25$),
+retained for completeness; our ablation confirms its marginal value in this suite.
+
+\paragraph{Selection rule (\AFC).} Before the final training runs, the training rows of
+each dataset are split 85\%/15\% into a selection set and an internal validation set.
+The \FS{}, \LN{} and raw-with-intercept configurations are each trained on the selection
+set with $E = 1$, and the mode with the higher validation AUC$+$accuracy is frozen for
+the dataset. No test rows are touched at any point. This costs three extra closed-form
+runs and removes the only modality-sensitive decision in the pipeline.
+
+\subsection{Orthogonal variance-calibrated targets}
+\label{sec:targets}
+
+Projections are drawn once per layer and seed,
+$(Q_l)_{ab} \sim \Ncal(0, 1/m_{l-1})$ and $(U_l)_{cb} \sim \Ncal(0, 1/m_L)$, then
+QR-orthogonalised: $Q_l$ columns (when $m_l \le m_{l-1}$) and $U_l$ rows are mapped to
+orthonormal frames, so that $\tanh(Y U_l)$ codes classes on decorrelated directions and
+the pre-nonlinearity variance of $\hat A_{l-1} Q_l$ is preserved at unit scale
+(Supplementary Equation S3). The label gain $\rho$ in Eq.~\eqref{eq:target} balances the
+input-geometry term $\tanh(\hat A_{l-1} Q_l)$ against the class-discriminative term; the
+default $\rho = 1$ matches base FP's equal weighting and the ablation spans
+$\rho \in \{0.5, 3\}$. The bijectivity, zero-centred symmetry, boundedness and dual
+encoding properties of $g = \tanh$ (four properties that motivate the replacement of
+$\sign$) are unchanged from ref.~\cite{team8report}.
+
+\subsection{Adaptive solver switch with closed-form auto-regularisation}
+\label{sec:solvers}
+
+\paragraph{Primal branch ($N \ge m$).} With token-normalised statistics
+$G_l = \tfrac{1}{n}\hat A_{l-1}^\top \hat A_{l-1} \in \R^{m \times m}$ and
+$B_l = \tfrac{1}{n}\hat A_{l-1}^\top \tilde Z_l$, the layer solves
+$W_l = (G_l + \lambda_l I)^{-1} B_l$. Writing $G_l = V \Lambda V^\top$, GCV selects
+\begin{equation}
+\begin{aligned}
+    \lambda_l^{\GCV} &= \arg\min_{\lambda \in \Lambda_\text{grid}}
+    \frac{\RSS(\lambda)}{\big(1 - \mathrm{df}(\lambda)/n\big)^{2}},\\
+    \mathrm{df}(\lambda) &= \tr\!\big(G_l (G_l + \lambda I)^{-1}\big),
+\end{aligned}
+    \label{eq:gcv}
+\end{equation}
+over the grid $\Lambda_\text{grid} = \{10^{-2}, 10^{-1}, 1, 10, 10^{2}\}$, where
+$\RSS(\lambda)$ is the fitted residual sum of squares. All quantities are computed from
+the same eigendecomposition as the solve itself, so auto-regularisation adds
+$\Ocal(m^3)$ --- asymptotically identical to the ridge solve.
+
+\paragraph{Dual branch ($N < m$).} The dual ridge
+$\alpha_l = (K_l + \lambda_l I_N)^{-1}\tilde Z_l$, $W_l = \hat A_{l-1}^\top \alpha_l$
+(with $K_l = \hat A_{l-1}\hat A_{l-1}^\top$) is \emph{algebraically identical} to the
+primal solution by the matrix push-through identity (Theorem 3 of
+ref.~\cite{team8report}). With a Mercer kernel $K_{ij} = \kappa_l(\hat a_i, \hat a_j)$
+(RBF with median-distance bandwidth; Supplementary Section S4.2), the branch gains RKHS
+expressivity. $\lambda_l$ (and the RBF bandwidth scale) are chosen by exact
+LOOCV: with $K = V\,\mathrm{diag}(\nu)V^\top$,
+\begin{equation}
+\begin{aligned}
+    \lambda_l^{\text{LOO}} &= \arg\min_{\lambda}
+    \frac{1}{N}\sum_{i=1}^{N}\Big(\frac{(\alpha_{\lambda})_{i\cdot}}{H_{ii}(\lambda)}\Big)^{2},\\
+    H(\lambda) &= V\,\mathrm{diag}\!\Big(\frac{\nu_j}{\nu_j + \lambda}\Big) V^\top,
+\end{aligned}
+    \label{eq:loo}
+\end{equation}
+which is computable from the same spectrum at no additional cost.
+
+\paragraph{Nystr\"om head.} When $N \ge m$ but a kernel head is requested and
+$N \le 4\,M_{\max}$ ($M_{\max} = 1500$), an $M$-centre Nystr\"om RBF approximation with
+GCV-tuned penalty and bandwidth is used for the output layer.
+
+\paragraph{Streaming RLS.} For $N \ge m$, each layer maintains the precision matrix
+$P_l = (G_l + \lambda_l I)^{-1}$; a newly observed sample
+$(\hat{\bm a}, \tilde{\bm z})$ triggers the Sherman--Morrison rank-1 update
+(Supplementary Equation S7) at $\Ocal(m^2 + m\,m_l)$ cost, matching the batch solution to
+machine precision; mini-batch arrivals use the Woodbury identity (Supplementary Equation
+S8).
+
+\subsection{Multi-scale pooled head}
+\label{sec:head}
+
+After every odd-indexed convolutional layer we aggregate the activation map into
+$[\mathrm{mean};\ \max]$ (and, at the last layer, four quadrant means), LayerNorm-ed and
+concatenated across blocks. The output head solves the adaptive switch on these pooled
+features against $\pm1$ labels. The head thus retains both average and extremal feature
+evidence that global average pooling alone discards --- a decisive factor on CIFAR10.
+
+\subsection{Projection ensembling}
+\label{sec:pe}
+
+For $e = 1, \dots, E$ ($E = 3$ by default), all random projections
+$\{Q_l^{(e)}, U_l^{(e)}\}_{l}$ are redrawn independently and the full closed-form
+pipeline re-executed; the final logits are averaged,
+$\hat Z_L = \frac{1}{E}\sum_e Z_L^{(e)}$. Because each member is itself an unbiased
+closed-form model whose variance is dominated by the random-target Monte-Carlo noise, the
+average reduces variance without biasing the target distribution. The cost is exactly
+$E$ single passes; no communication between members is required, and every member
+individually remains feedback-free.
+
+\subsection{Exact invertible readout and residual targets}
+\label{sec:readout}
+
+Layer readouts use the zero-distortion decoder of ref.~\cite{team8report},
+$\hat Y_l = \artanh(\clip(Z_l - \tanh(\hat A_{l-1} Q_l)))\,U_l^+$ (Supplementary Equation
+S9), whose error vanishes when the local fit succeeds (Proposition 4 of
+ref.~\cite{team8report}). Optionally, deeper layers can be trained on residualised labels
+$Y^{(l)}_{\text{res}} = \clip(Y - \gamma\,\softmax(\hat Y_{l-1}), 0, 1)$; the ablation
+(Table~\ref{tab:ablation}) shows the effect of $\gamma = 0.3$.
+
+\subsection{Datasets and experimental protocol}
+\label{sec:protocol}
+
+\paragraph{Base-paper suite.} We use the pre-processed datasets and cross-validation
+folds released with ref.~\cite{oshea2026fp} (Mendeley accession \texttt{fp\_datasets}):
+FashionMNIST (MLP, $3\times1000$ hidden ReLU units), Promoters (human non-TATA promoter
+DNA, $4\times251$ one-hot), PTBXL-MI (12-lead ECG, $1000\times12$), CIFAR2 (ViT on
+$4\times4$ patches) and CIFAR10 (2D-CNN, 1000 images per class). Convolutional
+architectures follow the base paper exactly: four blocks of two $3\times3$ convolutional
+layers with strides $(1,2)$ per block and $32\cdot2^{l-1}$ (1D) or
+$16\cdot2^{l-1}$/$32\cdot2^{l-1}$/$64\cdot2^{l-1}$ (2D) filters. For FMNIST, Promoters
+and PTBXL-MI we report the mean $\pm$ s.d. over 3--5 held-out folds; CIFAR2 over 3 folds;
+CIFAR10 over 3 independent 1000-per-class subsamples. Metrics are macro one-vs-rest AUC,
+accuracy and F1 computed exactly as in ref.~\cite{oshea2026fp}.
+
+\paragraph{Generalisation suite.} CXR and OCT (full training sets; images downsampled
+from 128$\times$128 to 64$\times$64 by $2\times2$ average pooling to bound CPU memory --
+layer-1 activations at 128$\times$128 require $\approx$2.1\,GB even in half precision --
+few-shot runs retain the base paper's 128$\times$128 resolution);
+PneumoniaMNIST, BreastMNIST, BloodMNIST (800/class cap) and OrganAMNIST (300/class cap)
+from MedMNIST v2~\cite{medmnist}; ECG5000 from the UCR archive~\cite{ucr}. The v2
+configuration is \emph{frozen} across all of Table~\ref{tab:gen}: only the train-only
+\AFC{} rule runs per dataset.
+
+\paragraph{Few-shot.} $N$ examples per class with an 80/20 train/validation split, 5
+independent draws (3 for CIFAR2), no augmentation, following ref.~\cite{oshea2026fp};
+backpropagation uses learning rate $10^{-4}$ and patience 10 in this regime, exactly as
+there.
+
+\paragraph{Baselines.} RF: unit-norm random features + ridge head. FP (Base): the
+reference implementation of ref.~\cite{oshea2026fp} ($\sign$ targets, unscaled Gaussian
+$Q_l, U_l$, primal ridge $\lambda = 10$, raw activations + intercept). FK-FP v1: the
+LayerNorm/$\tanh$ configuration of ref.~\cite{team8report} with fixed $\lambda$. BP:
+Adam (lr $10^{-3}$; $10^{-4}$ few-shot), batch-norm in convolutional networks, early
+stopping on validation loss with patience 5 (10 few-shot), matching ref.~\cite{oshea2026fp}.
+
+\paragraph{Implementation.} PyTorch (CPU, double-precision Gram accumulation;
+single-precision propagation), scikit-learn metrics. All code, the exact runner scripts,
+result CSVs and this manuscript's \LaTeX{} source are provided in the released
+\texttt{benchmark\_check} and \texttt{Final\_Modified\_architecture\_Base\_paper\_style}
+folders.
+
+% ============================================================================
+% DATA AVAILABILITY / CODE AVAILABILITY (unnumbered, base-paper position)
+% ============================================================================
+\section*{Data availability}
+The base-paper benchmark datasets and folds are publicly available from Mendeley Data
+(accession \texttt{fp\_datasets}, ref.~\cite{oshea2026fp}). MedMNIST v2 datasets are
+available from ref.~\cite{medmnist} and ECG5000 from the UCR archive~\cite{ucr}. All
+processed matrices used in this study are reproduced by the released download scripts.
+
+\section*{Code availability}
+All code required to reproduce every figure and table is included in the released
+\texttt{benchmark\_check} folder (training core \texttt{fkfp\_core.py}, model families
+\texttt{fkfp\_models.py}, baselines \texttt{fkfp\_bp.py}, experiment runners
+\texttt{exp1\_runner.py}--\texttt{exp4\_runner.py}, and result CSVs under
+\texttt{results/}). The \LaTeX{} source of this manuscript is included in the released
+\texttt{Final\_Modified\_architecture\_Base\_paper\_style} folder.
+
+% ============================================================================
+% REFERENCES (numbered, Nature-Computations style)
+% ============================================================================
+\section*{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\small
+
+\bibitem{oshea2026fp}
+1.~O'Shea, R. \& Rajendran, B. Closed-form feedback-free learning with forward projection.
+\textit{Nat. Commun.} \textbf{17}, 2414 (2026).
+
+\bibitem{team8report}
+2.~Saran, B., K, V., Sevita \& Likith, P. Dual Kernel and Whitened Forward Projection
+(Fast-Kernel FP): architectural theory, block-wise derivations and worked numerical
+execution. Technical report, Team 8, Semester 6, Amrita Vishwa Vidyapeetham (2026).
+
+\bibitem{mondal2026notes}
+3.~Mondal, M. Forward Projection (FP): a neural network that learns without going
+backwards. Class notes, Amrita School of AI, Coimbatore (2026).
+
+\bibitem{ba2016layernorm}
+4.~Ba, J. L., Kiros, J. R. \& Hinton, G. E. Layer normalization. \textit{arXiv}
+1607.06450 (2016).
+
+\bibitem{kessy2018optimal}
+5.~Kessy, A., Lewin, A. \& Strimmer, K. Optimal whitening and decorrelation.
+\textit{Am. Stat.} \textbf{72}, 309--314 (2018).
+
+\bibitem{golub1979gcv}
+6.~Golub, G. H., Heath, M. \& Wahba, G. Generalized cross-validation as a method for
+choosing a good ridge parameter. \textit{Technometrics} \textbf{21}, 215--223 (1979).
+
+\bibitem{haykin2014adaptive}
+7.~Haykin, S. \textit{Adaptive Filter Theory} 5th edn (Pearson, 2014).
+
+\bibitem{scholkopf2002learning}
+8.~Sch\"olkopf, B. \& Smola, A. J. \textit{Learning with Kernels} (MIT Press, 2002).
+
+\bibitem{rahimi2007random}
+9.~Rahimi, A. \& Recht, B. Random features for large-scale kernel machines. \textit{Adv.
+Neural Inf. Process. Syst.} \textbf{20} (2007).
+
+\bibitem{yang2015random}
+10.~Yang, L., Jin, R. \& Mummareddy, R. Randomized training algorithms for large-scale
+support vector machines. \textit{AAAI} (2015).
+
+\bibitem{medmnist}
+11.~Yang, J., Shi, R., Wei, D. \textit{et al.} MedMNIST v2 -- A large-scale lightweight
+benchmark for 2D and 3D biomedical image classification. \textit{Sci. Data}
+\textbf{10}, 41 (2023).
+
+\bibitem{ucr}
+12.~Dau, H. A., Bagnall, A., Kamgar, K. \textit{et al.} The UCR time series archive.
+\textit{IEEE/CAA J. Autom. Sin.} \textbf{6}, 1293--1305 (2019).
+
+\bibitem{hinton2022ff}
+13.~Hinton, G. E. The forward-forward algorithm: some preliminary investigations.
+\textit{arXiv} 2212.13345 (2022).
+
+\bibitem{frenkel2021learning}
+14.~Frenkel, C., Lefebvre, M. \& Bol, D. Learning without feedback: fixed random learning
+signals allow for feedforward training of deep neural networks. \textit{Front.
+Neurosci.} \textbf{15}, 629892 (2021).
+
+\bibitem{lillicrap2020backprop}
+15.~Lillicrap, T. P., Santoro, A., Marris, L., Akerman, C. J. \& Hinton, G.
+Backpropagation and the brain. \textit{Nat. Rev. Neurosci.} \textbf{21}, 335--346 (2020).
+
+\end{thebibliography}

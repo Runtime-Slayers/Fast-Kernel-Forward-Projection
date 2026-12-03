@@ -1,0 +1,8 @@
+{
+  "n_stream": 1200,
+  "rls_total_ms": 103.39361399928748,
+  "rls_per_sample_ms": 0.08616134499940624,
+  "single_full_reinversion_ms": 1.7216420001204824,
+  "max_diff_vs_batch": 9.29987457182202e-08,
+  "note": "RLS started from I/lam (no prior data); diff reflects convergence to batch solution"
+}

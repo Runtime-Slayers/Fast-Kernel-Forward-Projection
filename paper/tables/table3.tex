@@ -1,0 +1,40 @@
+\begin{tabular}[t]{@{}lcc@{}}
+\toprule
+\multicolumn{3}{c}{\textbf{FMNIST MLP (12k)}} \\
+\midrule
+\textbf{Variant} & \textbf{AUC (\%)} & \textbf{Acc (\%)} \\
+\midrule
+Base FP (raw, sign, primal) & 97.2 ± 0.0 & 85.2 ± 0.0 \\
++ LN only (sign) & 97.8 ± 0.0 & 86.5 ± 0.0 \\
++ FS only (sign) & 98.1 ± 0.0 & 86.5 ± 0.0 \\
++ tanh only (raw) & 98.0 ± 0.0 & 85.9 ± 0.0 \\
+v1: LN+tanh (fixed lam) & 98.2 ± 0.0 & 86.5 ± 0.0 \\
+v2: FS+tanh+calib+GCV & 98.2 ± 0.0 & 86.7 ± 0.0 \\
+v2: LN+tanh+calib+GCV & 98.0 ± 0.0 & 86.1 ± 0.0 \\
+v2 - GCV (lam=10 fixed) & 98.1 ± 0.0 & 86.3 ± 0.0 \\
+v2 - orth U (random U) & 98.1 ± 0.0 & 86.5 ± 0.0 \\
+v2 + rho=1.5 (fixed) & 98.1 ± 0.0 & 86.2 ± 0.0 \\
+v2 + rho=2.0 (fixed) & 98.1 ± 0.0 & 86.1 ± 0.0 \\
+v2 + RGT (gamma=0.3) & 98.2 ± 0.0 & 86.7 ± 0.0 \\
+v2 E=3 ensemble & 98.2 ± 0.0 & 87.3 ± 0.0 \\
+v2 E=5 ensemble & 98.2 ± 0.0 & \textbf{87.4 ± 0.0*} \\
+\bottomrule
+\end{tabular}
+\hfill
+\begin{tabular}[t]{@{}lcc@{}}
+\toprule
+\multicolumn{3}{c}{\textbf{PTBXL-MI 1D-CNN (4k)}} \\
+\midrule
+\textbf{Variant} & \textbf{AUC (\%)} & \textbf{Acc (\%)} \\
+\midrule
+Base FP (raw, sign, primal) & 96.0 & 91.5 \\
++ LN only (sign) & 96.8 & 91.9 \\
++ FS only (sign) & 96.7 & 92.1 \\
++ tanh only (raw) & 95.5 & 91.2 \\
+v1: LN+tanh (fixed lam) & 96.3 & 92.1 \\
+v2: FS+tanh+calib+GCV & 95.8 & 91.3 \\
+v2 - GCV (lam=10 fixed) & 94.0 & 89.0 \\
+v2 - orth U (random U) & 96.4 & 92.4 \\
+v2 E=3 ensemble & 97.1 & \textbf{93.2*} \\
+\bottomrule
+\end{tabular}

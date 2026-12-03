@@ -1,0 +1,28 @@
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{\textbf{Method}} \\
+\cmidrule(lr){3-6}
+\textbf{Dataset} & \textbf{Metric} & RF & FP (base) & FK-FP v2 (ours) & BP (ref.) \\
+\midrule
+\multirow{2}{*}{CXR} & AUC & 86.0 ± 0.4 & 90.6 ± 0.7 & 94.2 ± 0.2 & 91.9 ± 1.5 \\
+ & Acc & 70.2 ± 0.5 & 75.7 ± 1.8 & 80.6 ± 0.6 & 75.6 ± 5.4 \\
+\addlinespace
+\multirow{2}{*}{OCT} & AUC & 81.7 ± 0.9 & 95.6 ± 0.3 & 99.1 ± 0.0 & 100.0 ± 0.0 \\
+ & Acc & 62.5 ± 0.4 & 88.4 ± 0.6 & 94.8 ± 0.1 & 98.8 ± 0.6 \\
+\addlinespace
+\multirow{2}{*}{ECG5000} & AUC & 94.4 ± 0.2 & 96.0 ± 0.7 & 97.6 ± 0.5 & 96.8 ± 0.2 \\
+ & Acc & 93.2 ± 0.1 & 94.6 ± 0.2 & 96.6 ± 0.2 & 96.1 ± 0.1 \\
+\addlinespace
+\multirow{2}{*}{BloodMNIST} & AUC & 88.7 ± 0.0 & 97.1 ± 0.1 & 98.2 ± 0.0 & 99.3 ± 0.1 \\
+ & Acc & 58.2 ± 0.4 & 81.2 ± 0.2 & 83.3 ± 0.2 & 92.1 ± 0.1 \\
+\addlinespace
+\multirow{2}{*}{BreastMNIST} & AUC & 81.4 ± 0.4 & 73.4 ± 0.8 & 85.0 ± 3.2 & 73.4 ± 0.5 \\
+ & Acc & 80.4 ± 0.3 & 74.7 ± 1.0 & 83.7 ± 1.0 & 51.6 ± 24.7 \\
+\addlinespace
+\multirow{2}{*}{OrganAMNIST} & AUC & 86.1 ± 0.1 & 94.3 ± 0.2 & 96.9 ± 0.0 & 97.8 ± 0.1 \\
+ & Acc & 50.5 ± 0.1 & 71.6 ± 0.7 & 77.6 ± 0.2 & 82.4 ± 0.4 \\
+\addlinespace
+\multirow{2}{*}{PneumoniaMNIST} & AUC & 92.0 ± 0.2 & 88.9 ± 0.0 & 93.8 ± 0.6 & 93.3 ± 1.0 \\
+ & Acc & 83.4 ± 0.1 & 81.3 ± 0.2 & 85.2 ± 0.1 & 85.9 ± 1.4 \\
+\bottomrule
+\end{tabular}

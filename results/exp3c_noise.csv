@@ -1,0 +1,15 @@
+sweep,value,method,acc_str,acc_mean
+noise_sigma,0.0,FP (Base),85.5,85.45
+noise_sigma,0.0,FK-FP v2,87.1,87.1
+noise_sigma,0.1,FP (Base),84.2,84.15
+noise_sigma,0.1,FK-FP v2,85.5,85.55
+noise_sigma,0.2,FP (Base),81.5,81.55
+noise_sigma,0.2,FK-FP v2,82.6,82.6
+noise_sigma,0.4,FP (Base),76.0,76.0
+noise_sigma,0.4,FK-FP v2,78.3,78.35
+noise_sigma,0.6,FP (Base),71.4,71.35000000000001
+noise_sigma,0.6,FK-FP v2,73.1,73.1
+noise_sigma,0.8,FP (Base),67.8,67.75
+noise_sigma,0.8,FK-FP v2,68.3,68.35
+noise_sigma,1.0,FP (Base),63.2,63.24999999999999
+noise_sigma,1.0,FK-FP v2,65.3,65.3

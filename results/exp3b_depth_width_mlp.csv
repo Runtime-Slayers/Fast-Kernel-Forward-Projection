@@ -1,0 +1,10 @@
+sweep,value,method,acc_str,auc_str,acc_mean
+depth,1x1000,FK-FP v2,85.0 ± 0.0,98.2 ± 0.0,85.0
+depth,2x1000,FK-FP v2,85.4 ± 0.0,98.2 ± 0.0,85.39999999999999
+depth,3x1000,FK-FP v2,85.6 ± 0.0,98.0 ± 0.0,85.6
+depth,4x1000,FK-FP v2,85.1 ± 0.0,97.2 ± 0.0,85.1
+bottleneck m3,100,FK-FP v2,85.4 ± 0.0,98.0 ± 0.0,85.35000000000001
+bottleneck m3,200,FK-FP v2,85.2 ± 0.0,98.0 ± 0.0,85.2
+bottleneck m3,400,FK-FP v2,85.5 ± 0.0,97.9 ± 0.0,85.5
+bottleneck m3,800,FK-FP v2,85.9 ± 0.0,98.0 ± 0.0,85.9
+bottleneck m3,1000,FK-FP v2,85.6 ± 0.0,98.0 ± 0.0,85.6

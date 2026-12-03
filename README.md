@@ -23,8 +23,8 @@
 
 However, deploying Base FP across wide, deep, amplitude-sensitive, few-shot, or streaming workloads exposes four structural bottlenecks:
 1. **ReLU activation collinearity & rank collapse** producing ill-conditioned Gram matrices $A_{l-1}^\top A_{l-1}$ downstream of non-negative activations.
-2. **Non-invertible targets** ($\mathrm{sign}(\cdot)$) preventing exact analytical layer-wise label decoding.
-3. **Unfavorable primal matrix inversion** ($\mathcal{O}(m_{l-1}^3)$) when incoming feature width $m_{l-1}$ exceeds training sample count $N$ ($N < m_{l-1}$), alongside strictly linear feature maps.
+2. **Non-invertible targets** ($`\mathrm{sign}(\cdot)`$) preventing exact analytical layer-wise label decoding.
+3. **Unfavorable primal matrix inversion** ($`\mathcal{O}(m_{l-1}^3)`$) when incoming feature width $`m_{l-1}`$ exceeds training sample count $`N`$ ($`N < m_{l-1}`$), alongside strictly linear feature maps.
 4. **Static batch rigidity** requiring full matrix re-inversion whenever new observations arrive.
 
 This repository delivers the **complete two-stage architecture (`FK-FP v1` to `FK-FP v2`)**, packaged as an installable Python library (`fkfp`) with reproducible experiment runners, zero-setup laptop demos, automated unit tests, and empirical outputs across **12 benchmark datasets**.
@@ -138,7 +138,7 @@ Downstream of $\mathrm{ReLU}(Z_{l-1})$, activations are sparse, non-negative, an
 $$\hat{\sigma}_j^2 = (1 - s)\,\sigma_j^2 + s\,\overline{\sigma^2} + \epsilon, \qquad \hat{A}_{l-1} = (A_{l-1} - \mathbf{1}\mu_{l-1})\,\mathrm{diag}(\hat{\sigma}^{-1})$$
 
 - **Row-Wise LayerNorm (`ln`)** — Per-sample zero-mean, unit-variance scaling at $\mathcal{O}(nm)$ cost; optimal for wide dense layers and visual patches.
-- **Spectral-Shrinkage Fractional ZCA (`zca`)** — Zero-Phase Component Analysis whitening via $\Sigma_{l-1}^{-1/2}$ (eigenvalue floor $0.5\,\overline{\lambda}_{\text{cov}}$, fractional power $0.25$ on centered activations $\bar{A}_{l-1} = A_{l-1} - \mathbf{1}\mu_{l-1}$), minimizing distortion $\|\hat{A}_{l-1} - \bar{A}_{l-1}\|_F^2$.
+- **Spectral-Shrinkage Fractional ZCA (`zca`)** — Zero-Phase Component Analysis whitening via $`\Sigma_{l-1}^{-1/2}`$ (eigenvalue floor $`0.5\,\overline{\lambda}_{\text{cov}}`$, fractional power $`0.25`$ on centered activations $`\bar{A}_{l-1} = A_{l-1} - \mathbf{1}\mu_{l-1}`$), minimizing distortion $`\|\hat{A}_{l-1} - \bar{A}_{l-1}\|_F^2`$.
 - **Raw + Intercept (`raw`)** — Appends a unit bias column without rescaling, preserving absolute signal magnitude when required (e.g., nucleotide sequences).
 
 ---
@@ -157,20 +157,20 @@ where label gain $\rho$ can be fixed or matched automatically in closed form to 
 ---
 
 ### Block 3 — Adaptive Solver Switch & Closed-Form Auto-Regularisation
-At each layer (and the output head), `solve_adaptive` inspects the sample-to-feature ratio $N$ vs. $m \equiv m_{l-1}$ and computes layer pre-activations $Z_l = \hat{A}_{l-1} W_l$ (or $K_{l,\text{test}}\alpha_l$ for nonlinear kernels):
+At each layer (and the output head), `solve_adaptive` inspects the sample-to-feature ratio $`N`$ vs. $`m \equiv m_{l-1}`$ and computes layer pre-activations $`Z_l = \hat{A}_{l-1} W_l`$ (or $`K_{l,\text{test}}\alpha_l`$ for nonlinear kernels):
 
 #### 1. Dual Kernel Ridge Branch ($N < m$ — Sample-Scarce / Wide Layers)
 Solves an $N \times N$ kernel system instead of an $m \times m$ matrix, with computational speedup scaling as $(m/N)^2$:
 
 $$\alpha_l = (K_l + \lambda_l I_N)^{-1} \tilde{Z}_l, \qquad W_l^{\text{dual, lin}} = \hat{A}_{l-1}^\top \alpha_l$$
 
-- **Exact Primal–Dual Equivalence (Push-Through Identity):** For a linear kernel $K_l = \hat{A}_{l-1}\hat{A}_{l-1}^\top$, $\hat{A}_{l-1}^\top (\hat{A}_{l-1}\hat{A}_{l-1}^\top + \lambda_l I_N)^{-1} \tilde{Z}_l = (\hat{A}_{l-1}^\top \hat{A}_{l-1} + \lambda_l I_m)^{-1} \hat{A}_{l-1}^\top \tilde{Z}_l$ identically.
-- **RKHS Nonlinear Generalisation:** Supports Radial Basis Function (**RBF**) kernels $\kappa(\mathbf{u}, \mathbf{v}) = \exp(-\gamma\|\mathbf{u}-\mathbf{v}\|_2^2)$ with median-distance bandwidth $\gamma$, plus a **Nyström RBF head** ($M_{\max}=1500$ centres) when $N \ge m$.
-- **Exact LOOCV Auto-Regularisation:** Computes leave-one-out error across the candidate grid $\Lambda_{\text{dual}}$ directly from the single eigendecomposition $K_l = V\,\mathrm{diag}(\nu)\,V^\top$ and hat-matrix diagonal $H_{ii}(\lambda)$.
+- **Exact Primal–Dual Equivalence (Push-Through Identity):** For a linear kernel $`K_l = \hat{A}_{l-1}\hat{A}_{l-1}^\top`$, $`\hat{A}_{l-1}^\top (\hat{A}_{l-1}\hat{A}_{l-1}^\top + \lambda_l I_N)^{-1} \tilde{Z}_l = (\hat{A}_{l-1}^\top \hat{A}_{l-1} + \lambda_l I_m)^{-1} \hat{A}_{l-1}^\top \tilde{Z}_l`$ identically.
+- **RKHS Nonlinear Generalisation:** Supports Radial Basis Function (**RBF**) kernels $`\kappa(\mathbf{u}, \mathbf{v}) = \exp(-\gamma\|\mathbf{u}-\mathbf{v}\|_2^2)`$ with median-distance bandwidth $`\gamma`$, plus a **Nyström RBF head** ($`M_{\max}=1500`$ centres) when $`N \ge m`$.
+- **Exact LOOCV Auto-Regularisation:** Computes leave-one-out error across the candidate grid $`\Lambda_{\text{dual}}`$ directly from the single eigendecomposition $`K_l = V\,\mathrm{diag}(\nu)\,V^\top`$ and hat-matrix diagonal $`H_{ii}(\lambda)`$.
 
 #### 2. Primal Ridge & Streaming RLS Branch ($N \ge m$ — Data-Rich / Streaming)
-- **GCV Auto-Regularisation:** Diagonalises the Gram matrix ($G_l = \hat{A}_{l-1}^\top \hat{A}_{l-1}$ in `primal_ridge_gcv`, or token-normalised $\frac{1}{n}\hat{A}_{l-1}^\top \hat{A}_{l-1}$ in convolutional layers) once and selects $\lambda_l^{\text{GCV}} = \arg\min_{\lambda} \frac{\mathrm{RSS}(\lambda)}{(1 - \mathrm{df}(\lambda)/n)^2}$, where $\mathrm{RSS}(\lambda)$ is the fitted residual sum of squares and $\mathrm{df}(\lambda) = \mathrm{tr}(G_l(G_l+\lambda I)^{-1})$ is the effective degrees of freedom.
-- **Streaming Online RLS (`StreamingRLS`):** Maintains the unnormalised regularised precision matrix $P_l = (\hat{A}_{l-1}^\top \hat{A}_{l-1} + \lambda_l I)^{-1}$ and updates weights incrementally per arriving sample $(\hat{\mathbf{a}}, \tilde{\mathbf{z}})$ via the **Sherman–Morrison** rank-1 update in $\mathcal{O}(m^2 + m\,m_l)$ time:
+- **GCV Auto-Regularisation:** Diagonalises the Gram matrix ($`G_l = \hat{A}_{l-1}^\top \hat{A}_{l-1}`$ in `primal_ridge_gcv`, or token-normalised $`\frac{1}{n}\hat{A}_{l-1}^\top \hat{A}_{l-1}`$ in convolutional layers) once and selects $`\lambda_l^{\text{GCV}} = \arg\min_{\lambda} \frac{\mathrm{RSS}(\lambda)}{(1 - \mathrm{df}(\lambda)/n)^2}`$, where $`\mathrm{RSS}(\lambda)`$ is the fitted residual sum of squares and $`\mathrm{df}(\lambda) = \mathrm{tr}(G_l(G_l+\lambda I)^{-1})`$ is the effective degrees of freedom.
+- **Streaming Online RLS (`StreamingRLS`):** Maintains the unnormalised regularised precision matrix $`P_l = (\hat{A}_{l-1}^\top \hat{A}_{l-1} + \lambda_l I)^{-1}`$ and updates weights incrementally per arriving sample $`(\hat{\mathbf{a}}, \tilde{\mathbf{z}})`$ via the **Sherman–Morrison** rank-1 update in $`\mathcal{O}(m^2 + m\,m_l)`$ time:
 
 $$\mathbf{k}_l = \frac{P_l \hat{\mathbf{a}}}{1 + \hat{\mathbf{a}}^\top P_l \hat{\mathbf{a}}}, \qquad P_l^{\text{new}} = P_l - \mathbf{k}_l \hat{\mathbf{a}}^\top P_l, \qquad W_l^{\text{new}} = W_l + \mathbf{k}_l\big(\tilde{\mathbf{z}}^\top - \hat{\mathbf{a}}^\top W_l\big)$$
 
@@ -195,7 +195,7 @@ Because $g = \tanh$ is strictly invertible on $(-1, 1)$ with $g^{-1} = \mathrm{a
 
 $$\hat{Y}_l = \mathrm{artanh}\!\Big(\mathrm{clip}\big(Z_l - \tanh(\hat{A}_{l-1} Q_l),\, -1+\delta,\, 1-\delta\big)\Big)\, U_l^+$$
 
-When the local regression fit is exact ($Z_l = \tilde{Z}_l$ with $\rho = 1$), $\hat{Y}_l = Y$ identically (zero-distortion local recovery), enabling layer-by-layer interpretability audits and optional Residual Error-Guided Targets (**RGT**, where deeper layers regress onto $Y_{\text{res}}^{(l)} = \mathrm{clip}(Y - \gamma\,\mathrm{softmax}(\hat{Y}_{l-1}),\, 0,\, 1)$).
+When the local regression fit is exact ($`Z_l = \tilde{Z}_l`$ with $`\rho = 1`$), $`\hat{Y}_l = Y`$ identically (zero-distortion local recovery), enabling layer-by-layer interpretability audits and optional Residual Error-Guided Targets (**RGT**, where deeper layers regress onto $`Y_{\text{res}}^{(l)} = \mathrm{clip}(Y - \gamma\,\mathrm{softmax}(\hat{Y}_{l-1}),\, 0,\, 1)`$).
 
 ---
 
@@ -314,7 +314,7 @@ Evaluating the **frozen FK-FP v2 protocol** (only train-only AFC runs per datase
 
 ## 6. Worked Numerical Walkthrough
 
-To inspect every matrix operation transparently, [`examples/worked_example.py`](examples/worked_example.py) executes a 4-patient hospital heart-disease screening problem ($N = 4$, $m_0 = 3$, hidden widths $(5, 4, 2)$) that forces the Adaptive Solver Switch through **both regimes inside one network**:
+To inspect every matrix operation transparently, [`examples/worked_example.py`](examples/worked_example.py) executes a 4-patient hospital heart-disease screening problem ($`N = 4`$, $`m_0 = 3`$, hidden widths $`(5, 4, 2)`$) that forces the Adaptive Solver Switch through **both regimes inside one network**:
 - **Layer 1** ($N = 4 \ge m_0 = 3$) → **Primal Ridge + GCV**
 - **Layer 2** ($N = 4 < m_1 = 5$) → **Dual Kernel Ridge** (exact push-through equivalence)
 - **Layer 3** ($N = 4 \ge m_2 = 4$) → **Primal Ridge + GCV**

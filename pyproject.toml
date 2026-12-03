@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fkfp"
+version = "2.0.0"
+description = "Fast-Kernel Forward Projection (FK-FP v2): Backpropagation-free closed-form deep learning with Adaptive Feature Conditioning, Primal/Dual Kernel Switch (GCV/LOOCV), Nystrom RBF, Projection Ensembling, and Streaming RLS."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Boddu Saran" },
+  { name = "Varshita K" },
+  { name = "Sevita" },
+  { name = "P. Likith" },
+]
+dependencies = [
+  "torch>=2.0.0",
+  "numpy>=1.24.0",
+  "pandas>=2.0.0",
+  "scikit-learn>=1.3.0",
+  "scikit-image>=0.21.0",
+  "matplotlib>=3.7.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

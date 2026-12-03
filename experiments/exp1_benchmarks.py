@@ -8,10 +8,10 @@ sys.path.insert(0, os.path.join(ROOT_DIR, "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
 import torch
-from fkfp_data import load_dataset, subsample_dataset
-from fkfp_core import compute_metrics, mean_sd_pct, mean_sd_sec, set_seed
-from fkfp_models import train_mlp_fp, train_conv1d_fp, train_conv2d_fp, train_vit_fp
-from fkfp_bp import bp_mlp, bp_conv1d, bp_conv2d
+from fkfp.data import load_dataset, subsample_dataset
+from fkfp.core import compute_metrics, mean_sd_pct, mean_sd_sec, set_seed
+from fkfp.models import train_mlp_fp, train_conv1d_fp, train_conv2d_fp, train_vit_fp
+from fkfp.baselines import bp_mlp, bp_conv1d, bp_conv2d
 
 OUT = os.environ.get("FKFP_RESULTS_DIR", os.path.join(ROOT_DIR, "results"))
 os.makedirs(OUT, exist_ok=True)
@@ -152,7 +152,7 @@ def run(dataset, only=None):
                          "f1_str": mean_sd_pct(f1s)[0], "time_str": mean_sd_sec(times)[0],
                          "auc_mean": mean_sd_pct(aucs)[1], "acc_mean": mean_sd_pct(accs)[1],
                          "time_mean": mean_sd_sec(times)[1]})
-            pd.DataFrame(rows).to_csv(f"{OUT}/exp1_partial.csv", index=False)
+            _merge_rows(f"{OUT}/exp1_{dataset}.csv", rows[-1])
         aucs, accs, f1s, times = [], [], [], []
         for fold in range(3):
             tr_mask = folds != fold
@@ -210,7 +210,7 @@ def run(dataset, only=None):
                          "f1_str": mean_sd_pct(f1s)[0], "time_str": mean_sd_sec(times)[0],
                          "auc_mean": mean_sd_pct(aucs)[1], "acc_mean": mean_sd_pct(accs)[1],
                          "time_mean": mean_sd_sec(times)[1]})
-            pd.DataFrame(rows).to_csv(f"{OUT}/exp1_partial.csv", index=False)
+            _merge_rows(f"{OUT}/exp1_{dataset}.csv", rows[-1])
 
     elif dataset == "cifar10":
         X_tv, Y_tv, X_te, Y_te, folds = load_dataset("CIFAR10")

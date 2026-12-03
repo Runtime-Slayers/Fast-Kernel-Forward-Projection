@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(ROOT_DIR, "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
 import torch
-from fkfp_core import (primal_ridge_gcv, dual_ridge_loocv, forward_adaptive,
+from fkfp.core import (primal_ridge_gcv, dual_ridge_loocv, forward_adaptive,
                        StreamingRLS, set_seed)
 
 OUT = os.environ.get("FKFP_RESULTS_DIR", os.path.join(ROOT_DIR, "results"))

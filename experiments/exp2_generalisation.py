@@ -10,11 +10,11 @@ sys.path.insert(0, os.path.join(ROOT_DIR, "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
 import torch
-from fkfp_data import load_dataset, subsample_dataset
-from fkfp_core import compute_metrics, mean_sd_pct, mean_sd_sec, set_seed
-from fkfp_models import train_conv2d_fp, train_conv1d_fp
-from fkfp_bp import bp_conv2d, bp_conv1d
-from exp1_runner import afc_select
+from fkfp.data import load_dataset, subsample_dataset
+from fkfp.core import compute_metrics, mean_sd_pct, mean_sd_sec, set_seed
+from fkfp.models import train_conv2d_fp, train_conv1d_fp
+from fkfp.baselines import bp_conv2d, bp_conv1d
+from exp1_benchmarks import afc_select
 
 OUT = os.environ.get("FKFP_RESULTS_DIR", os.path.join(ROOT_DIR, "results"))
 os.makedirs(OUT, exist_ok=True)
@@ -161,7 +161,6 @@ def part_b_fewshot(ds_key, ds_label, n_list, hdim, pad, reps=5, vit=False):
             Xs_tr, Ys_tr = subsample_dataset(X_pool, Y_pool, n_tr, seed=100 * rep + n_sample)
             Xs_va, Ys_va = subsample_dataset(X_pool, Y_pool, n_va, seed=200 * rep + n_sample)
             set_seed(rep)
-            from fkfp_bp import bp_conv2d
             tr_m, te_m, t_s, ep = bp_conv2d(Xs_tr, Ys_tr, Xs_va, Ys_va, X_te, Y_te,
                                             hidden_dim=hdim, lr=1e-4, patience=10,
                                             max_epochs=60, seed=rep, channels_last=False)

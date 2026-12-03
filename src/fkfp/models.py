@@ -5,9 +5,23 @@ All closed-form, feedback-free, single forward pass.
 """
 import math, time
 import torch
-from fkfp_core import (Conditioner, make_Q, make_U, synthesize_targets, solve_adaptive,
-                       forward_adaptive, concat_ones, layernorm_apply, compute_metrics,
-                       safe_solve, set_seed, exact_readout)
+from .core import (Conditioner, apply_zca, compute_metrics, concat_ones, exact_readout,
+                   fit_zca, fit_zca_from_cov, forward_adaptive, layernorm_apply,
+                   make_Q, make_U, safe_solve, set_seed, solve_adaptive, synthesize_targets)
+
+
+def _fit_head_conditioner(pool_tr, cond_mode):
+    """Condition CNN pooled head features on train split and return (A_out, transform_fn)."""
+    if cond_mode == "ln":
+        return layernorm_apply(pool_tr), layernorm_apply
+    if cond_mode == "fs":
+        mu = pool_tr.mean(dim=0, keepdim=True)
+        sd = pool_tr.std(dim=0, unbiased=False, keepdim=True) + 1e-2
+        return (pool_tr - mu) / sd, lambda x: (x - mu) / sd
+    if cond_mode == "zca":
+        mu, inv = fit_zca(pool_tr)
+        return apply_zca(pool_tr, mu, inv), lambda x: apply_zca(x, mu, inv)
+    return pool_tr, lambda x: x
 
 
 # ---------------------------------------------------------------------------
@@ -190,7 +204,6 @@ def _conv1d_single(X_tr, Y_tr, X_te, Y_te, method, hidden_dim, n_blocks, k, act,
                     n_tok_z += xf.shape[0]
                 mu_z = (sum_x / max(n_tok_z, 1)).unsqueeze(0)
                 raw_cov = (sum_xx / max(n_tok_z, 1)) - (mu_z.T @ mu_z)
-                from fkfp_core import fit_zca_from_cov
                 cond.mu, cond.inv_p = fit_zca_from_cov(raw_cov, mu_z)
             Q = make_Q(d_raw, h_dim, orthogonal=orthogonal_qu)
             U = make_U(c_out, h_dim, gain=0.8, orthogonal=orthogonal_qu)
@@ -232,15 +245,7 @@ def _conv1d_single(X_tr, Y_tr, X_te, Y_te, method, hidden_dim, n_blocks, k, act,
         else:
             pool_tr = (torch.cat(pools_tr, dim=-1) if (multi_scale and pools_tr)
                        else torch.cat([xb.float().mean(dim=1) for xb in x_parts], dim=0))
-            if cond_mode == "ln":
-                A_out = layernorm_apply(pool_tr)
-            elif cond_mode == "fs":
-                A_out = (pool_tr - pool_tr.mean(dim=0, keepdim=True)) / \
-                        (pool_tr.std(dim=0, keepdim=True) + 1e-2)
-            elif cond_mode == "zca":
-                A_out = cond_o_apply_zca(pool_tr)
-            else:
-                A_out = pool_tr
+            A_out, head_cond_fn = _fit_head_conditioner(pool_tr, cond_mode)
             solver = solve_adaptive(A_out, 2.0 * Y_tr - 1.0, lam=1.0, kernel=head_kernel,
                                     auto=head_auto)
         del x_parts, y_parts, pools_tr
@@ -265,15 +270,7 @@ def _conv1d_single(X_tr, Y_tr, X_te, Y_te, method, hidden_dim, n_blocks, k, act,
         if method in ("base", "rf"):
             logits_te = concat_ones(pool_te) @ W_o
         else:
-            if cond_mode == "ln":
-                A_te_out = layernorm_apply(pool_te)
-            elif cond_mode == "fs":
-                A_te_out = (pool_te - pool_tr.mean(dim=0, keepdim=True)) / \
-                           (pool_tr.std(dim=0, keepdim=True) + 1e-2)
-            elif cond_mode == "zca":
-                A_te_out = cond_o_apply_zca(pool_te, train=False)
-            else:
-                A_te_out = pool_te
+            A_te_out = head_cond_fn(pool_te)
             logits_te = forward_adaptive(A_te_out, solver)
         return logits_te
 
@@ -298,15 +295,6 @@ def _gcv_solve(G_norm, B_norm, n_rows, lam_default=10.0):
             best_gcv, best_W = gcv, W_c
     return best_W if best_W is not None else torch.linalg.solve(
         G_norm + lam_default * torch.eye(n, dtype=torch.float64), B_norm)
-
-
-def cond_o_apply_zca(pool, train=True):
-    if train:
-        from fkfp_core import fit_zca
-        mu, inv = fit_zca(pool)
-        cond_o_apply_zca._mu, cond_o_apply_zca._inv = mu, inv
-        return (pool - mu) @ inv
-    return (pool - cond_o_apply_zca._mu) @ cond_o_apply_zca._inv
 
 
 # ---------------------------------------------------------------------------
@@ -409,7 +397,6 @@ def _conv2d_single(X_tr, Y_tr, X_te, Y_te, method, hidden_dim, n_blocks, k, act,
                     n_tok_z += xf.shape[0]
                 mu_z = (sum_x / max(n_tok_z, 1)).unsqueeze(0)
                 raw_cov = (sum_xx / max(n_tok_z, 1)) - (mu_z.T @ mu_z)
-                from fkfp_core import fit_zca_from_cov
                 cond.mu, cond.inv_p = fit_zca_from_cov(raw_cov, mu_z)
             Q = make_Q(d_raw, h_dim, orthogonal=orthogonal_qu)
             U = make_U(c_out, h_dim, gain=0.8, orthogonal=orthogonal_qu)
@@ -446,15 +433,7 @@ def _conv2d_single(X_tr, Y_tr, X_te, Y_te, method, hidden_dim, n_blocks, k, act,
         else:
             pool_tr = (torch.cat(pools_tr, dim=-1) if (multi_scale and pools_tr)
                        else torch.cat([xb.float().mean(dim=(1, 2)) for xb in x_parts], dim=0))
-            if cond_mode == "ln":
-                A_out = layernorm_apply(pool_tr)
-            elif cond_mode == "fs":
-                A_out = (pool_tr - pool_tr.mean(dim=0, keepdim=True)) / \
-                        (pool_tr.std(dim=0, keepdim=True) + 1e-2)
-            elif cond_mode == "zca":
-                A_out = cond_o_apply_zca(pool_tr)
-            else:
-                A_out = pool_tr
+            A_out, head_cond_fn = _fit_head_conditioner(pool_tr, cond_mode)
             solver = solve_adaptive(A_out, 2.0 * Y_tr - 1.0, lam=1.0, kernel=head_kernel,
                                     auto=head_auto)
         del x_parts, y_parts, pools_tr
@@ -477,15 +456,7 @@ def _conv2d_single(X_tr, Y_tr, X_te, Y_te, method, hidden_dim, n_blocks, k, act,
         if method in ("base", "rf"):
             logits_te = concat_ones(pool_te) @ W_o
         else:
-            if cond_mode == "ln":
-                A_te_out = layernorm_apply(pool_te)
-            elif cond_mode == "fs":
-                A_te_out = (pool_te - pool_tr.mean(dim=0, keepdim=True)) / \
-                           (pool_tr.std(dim=0, keepdim=True) + 1e-2)
-            elif cond_mode == "zca":
-                A_te_out = cond_o_apply_zca(pool_te, train=False)
-            else:
-                A_te_out = pool_te
+            A_te_out = head_cond_fn(pool_te)
             logits_te = forward_adaptive(A_te_out, solver)
         return logits_te
 
@@ -517,7 +488,6 @@ def train_vit_fp(X_tr, Y_tr, X_te, Y_te, method="fk", patch_size=4, embed_dim=64
 
 def _vit_single(X_tr, Y_tr, X_te, Y_te, method, patch_size, embed_dim, num_heads,
                 n_layers, mlp_dim, reg_factor, head_kernel, head_auto, cond_mode, seed):
-    from fkfp_core import fit_zca, apply_zca, make_Q, make_U, synthesize_targets, solve_adaptive, forward_adaptive
     with torch.no_grad():
         set_seed(seed)
         head_dim = embed_dim // num_heads

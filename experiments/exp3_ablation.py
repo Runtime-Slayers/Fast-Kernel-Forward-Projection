@@ -9,9 +9,9 @@ sys.path.insert(0, os.path.join(ROOT_DIR, "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
 import torch
-from fkfp_data import load_dataset, subsample_dataset
-from fkfp_core import compute_metrics, mean_sd_pct, mean_sd_sec, set_seed
-from fkfp_models import train_mlp_fp, train_conv1d_fp
+from fkfp.data import load_dataset, subsample_dataset
+from fkfp.core import compute_metrics, mean_sd_pct, mean_sd_sec, set_seed
+from fkfp.models import train_mlp_fp, train_conv1d_fp
 
 OUT = os.environ.get("FKFP_RESULTS_DIR", os.path.join(ROOT_DIR, "results"))
 os.makedirs(OUT, exist_ok=True)

@@ -39,7 +39,7 @@
   <rect x="152" y="165" width="192" height="92" rx="8" fill="#cce8e8" stroke="#368286" stroke-width="2" filter="url(#shadow)"/>
   <text x="248" y="187" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f3d3e">1. AFC Conditioning</text>
   <text x="248" y="207" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#134e4a">LN | FS | ZCA | Raw+1</text>
-  <text x="248" y="226" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#115e59">Train-only 85/15 split</text>
+  <text x="248" y="226" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#115e59">Train-only 80/20 (LN/FS/Raw)</text>
   <text x="248" y="242" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#115e59">(μ, σ̂ / Σ⁻¹/² cached)</text>
 
   <!-- Tap dot for A_hat -->
@@ -131,7 +131,7 @@
   <!-- Block 5: Projection Ensembling -->
   <rect x="628" y="574" width="618" height="40" rx="6" fill="#ffffff" stroke="#123456" stroke-width="1.8"/>
   <text x="937" y="592" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#123456">5. Outer Projection Ensembling (E = 3 Independent Seeds)</text>
-  <text x="937" y="608" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" fill="#0f172a">Ẑ<tspan dy="2" font-size="8.5">L</tspan><tspan dy="-2"> = (1/E) ∑ Z</tspan><tspan dy="2" font-size="8.5">L</tspan><tspan dy="-5" font-size="8.5">(e)</tspan><tspan dy="3">   →   P̂ = softmax(Ẑ</tspan><tspan dy="2" font-size="8.5">L</tspan><tspan dy="-2">)</tspan></text>
+  <text x="937" y="608" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="600" fill="#0f172a">Ẑ<tspan dy="2" font-size="8.5">L</tspan><tspan dy="-2"> = ∑ Z</tspan><tspan dy="2" font-size="8.5">L</tspan><tspan dy="-5" font-size="8.5">(e)</tspan><tspan dy="3">   →   P̂ = softmax(Ẑ</tspan><tspan dy="2" font-size="8.5">L</tspan><tspan dy="-2">)</tspan></text>
 
   <!-- ==================== CONNECTOR ARROWS ==================== -->
 

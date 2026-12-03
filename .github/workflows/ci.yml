@@ -15,15 +15,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependencies
+      - name: Install package and dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -e ".[dev]"
       - name: Run unit tests
         run: python -m pytest -v
-      - name: Run worked numerical walkthrough
-        run: python src/verify_worked_example.py
-      - name: Verify programmatic table & figure scripts
+      - name: Run quickstart demo & worked walkthrough
         run: |
-          python paper/make_tables.py
-          python paper/make_figures.py
+          python examples/quickstart_demo.py
+          python examples/worked_example.py
+      - name: Verify figure regeneration from results
+        run: python experiments/generate_figures.py

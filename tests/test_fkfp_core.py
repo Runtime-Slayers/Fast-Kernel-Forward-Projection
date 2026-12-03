@@ -2,12 +2,11 @@
 import os
 import sys
 import torch
-import pytest
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT_DIR, "src"))
 
-from fkfp_core import (
+from fkfp import (
     Conditioner,
     StreamingRLS,
     compute_metrics,
@@ -20,8 +19,6 @@ from fkfp_core import (
     set_seed,
     solve_adaptive,
     synthesize_targets,
-)
-from fkfp_models import (
     train_conv1d_fp,
     train_conv2d_fp,
     train_mlp_fp,
@@ -74,7 +71,6 @@ def test_streaming_rls_matches_batch_ridge():
     for i in range(n_init, N):
         rls.update(A[i], Z[i])
 
-    # Batch solution over all N samples using the same centering stats
     A_c = A - rls.mu_a
     Z_c = Z - rls.z_mean
     W_batch = torch.linalg.solve(A_c.T @ A_c + lam * torch.eye(m), A_c.T @ Z_c)
@@ -96,8 +92,8 @@ def test_exact_invertible_readout_zero_distortion():
     assert max_err < 1e-4
 
 
-def test_conditioner_modes():
-    """All four AFC modes (ln, fs, zca, raw) transform cleanly and preserve shape."""
+def test_conditioner_modes_and_single_sample_safety():
+    """All four AFC modes (ln, fs, zca, raw) transform cleanly and handle N=1 safely."""
     set_seed(11)
     X_tr = torch.relu(torch.randn(32, 16))
     X_te = torch.relu(torch.randn(10, 16))
@@ -111,11 +107,19 @@ def test_conditioner_modes():
         assert torch.isfinite(Z_tr).all()
         assert torch.isfinite(Z_te).all()
 
+    # Single-sample CNN head FS conditioning should not produce NaN
+    X1_single = torch.randn(1, 16, 2)
+    Y1_single = torch.tensor([[1.0, 0.0]])
+    logits, _ = train_conv1d_fp(
+        X1_single, Y1_single, X1_single, Y1_single,
+        method="fk", hidden_dim=4, n_blocks=1, cond_mode="fs",
+    )
+    assert torch.isfinite(logits).all()
+
 
 def test_end_to_end_model_families_smoke():
     """Verify MLP, 1D-CNN, 2D-CNN, and ViT FK-FP v2 pipelines run end-to-end."""
     set_seed(0)
-    # 1. MLP
     X_tr = torch.randn(40, 16)
     Y_tr = torch.eye(3)[torch.arange(40) % 3]
     X_te = torch.randn(12, 16)
@@ -129,7 +133,6 @@ def test_end_to_end_model_families_smoke():
     assert len(readouts) == 2
     assert dt >= 0
 
-    # 2. 1D-CNN (N, L, C)
     X1_tr = torch.randn(20, 32, 2)
     X1_te = torch.randn(8, 32, 2)
     l1, _ = train_conv1d_fp(
@@ -139,7 +142,6 @@ def test_end_to_end_model_families_smoke():
     )
     assert l1.shape == (8, 3)
 
-    # 3. 2D-CNN (N, H, W, C)
     X2_tr = torch.randn(16, 16, 16, 3)
     X2_te = torch.randn(6, 16, 16, 3)
     l2, _ = train_conv2d_fp(
@@ -149,7 +151,6 @@ def test_end_to_end_model_families_smoke():
     )
     assert l2.shape == (6, 3)
 
-    # 4. ViT (N, H, W, C)
     Y2_tr = torch.eye(2)[torch.arange(16) % 2]
     Y2_te = torch.eye(2)[torch.arange(6) % 2]
     lv, _ = train_vit_fp(

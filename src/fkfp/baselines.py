@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 import torch.nn as nn
-from fkfp_core import compute_metrics, set_seed
+from .core import compute_metrics, set_seed
 
 
 class MLPBP(nn.Module):

@@ -1,6 +1,7 @@
 """Fast-Kernel Forward Projection v2 (FK-FP v2) — Team 8, Runtime Slayers."""
 
-from fkfp_core import (
+from .baselines import Conv1dBP, Conv2dBP, MLPBP, bp_conv1d, bp_conv2d, bp_mlp
+from .core import (
     Conditioner,
     FeatureStandardizer,
     StreamingRLS,
@@ -23,18 +24,27 @@ from fkfp_core import (
     solve_adaptive,
     synthesize_targets,
 )
-from fkfp_models import (
+from .data import load_dataset, subsample_dataset
+from .models import (
     train_conv1d_fp,
     train_conv2d_fp,
     train_mlp_fp,
     train_vit_fp,
 )
 
+__version__ = "2.0.0"
+
 __all__ = [
     "Conditioner",
+    "Conv1dBP",
+    "Conv2dBP",
     "FeatureStandardizer",
+    "MLPBP",
     "StreamingRLS",
     "apply_zca",
+    "bp_conv1d",
+    "bp_conv2d",
+    "bp_mlp",
     "compute_metrics",
     "concat_ones",
     "dual_ridge_loocv",
@@ -44,6 +54,7 @@ __all__ = [
     "fit_zca_from_cov",
     "forward_adaptive",
     "layernorm_apply",
+    "load_dataset",
     "make_Q",
     "make_U",
     "nystrom_rbf_head",
@@ -51,6 +62,7 @@ __all__ = [
     "safe_solve",
     "set_seed",
     "solve_adaptive",
+    "subsample_dataset",
     "synthesize_targets",
     "train_conv1d_fp",
     "train_conv2d_fp",

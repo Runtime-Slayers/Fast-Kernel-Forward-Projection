@@ -14,12 +14,13 @@ Implements the final modified architecture on top of the user's Fast-Kernel FP:
 
 All solvers are closed-form, feedback-free, single-pass (no backpropagation).
 """
-import math, time, random
+import math, os, time, random
 import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score, accuracy_score, f1_score
 
-torch.set_num_threads(2)
+if os.environ.get("FKFP_NUM_THREADS"):
+    torch.set_num_threads(int(os.environ["FKFP_NUM_THREADS"]))
 DEVICE = "cpu"
 
 

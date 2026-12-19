@@ -11,7 +11,7 @@ os.makedirs(MED_DIR, exist_ok=True)
 
 
 def download_medmnist():
-    base = "https://zenodo.org/records/10526286/files/{name}.npz?download=1"
+    base = "https://zenodo.org/records/10519652/files/{name}.npz?download=1"
     files = ["pneumoniamnist.npz", "breastmnist.npz", "bloodmnist.npz", "organamnist.npz"]
     for fname in files:
         dest = os.path.join(MED_DIR, fname)

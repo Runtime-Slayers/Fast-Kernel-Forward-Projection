@@ -9,10 +9,13 @@ sys.path.insert(0, os.path.join(ROOT_DIR, "src"))
 from fkfp import (
     Conditioner,
     StreamingRLS,
+    bp_vit,
     compute_metrics,
     dual_ridge_loocv,
+    elm_mlp,
     exact_readout,
     forward_adaptive,
+    ls_mlp,
     make_Q,
     make_U,
     primal_ridge_gcv,
@@ -162,3 +165,45 @@ def test_end_to_end_model_families_smoke():
     m = compute_metrics(lv, Y2_te)
     assert 0.0 <= m["acc"] <= 1.0
     assert 0.0 <= m["auc"] <= 1.0
+
+
+def test_calibrated_gain_readout_and_baselines_smoke():
+    """Verify auto-gain readout decoding, base_pooled CNN, LS, ELM, and ViT-BP."""
+    set_seed(5)
+    N, m_in, m_out, C = 10, 12, 8, 3
+    A_hat = torch.randn(N, m_in)
+    Y = torch.eye(C)[torch.arange(N) % C]
+    Q = make_Q(m_in, m_out, orthogonal=True)
+    U = make_U(C, m_out, gain=0.6, orthogonal=True)
+    Z_tilde, gain = synthesize_targets(A_hat, Y, Q, U, g="tanh", label_gain=None, return_gain=True)
+    Y_hat = exact_readout(Z_tilde, A_hat, Q, U, label_gain=gain)
+    assert float((Y_hat - Y).abs().max().item()) < 1e-4
+
+    # Base+Pool and Conv1D layer readouts
+    X1_tr = torch.randn(16, 20, 2)
+    X1_te = torch.randn(6, 20, 2)
+    Y_tr = torch.eye(3)[torch.arange(16) % 3]
+    Y_te = torch.eye(3)[torch.arange(6) % 3]
+    lbp, _ = train_conv1d_fp(
+        X1_tr, Y_tr, X1_te, Y_te, method="base", base_pooled=True,
+        hidden_dim=4, n_blocks=2,
+    )
+    assert lbp.shape == (6, 3)
+    lfk1, _, ro1 = train_conv1d_fp(
+        X1_tr, Y_tr, X1_te, Y_te, method="fk",
+        hidden_dim=4, n_blocks=2, return_readouts=True,
+    )
+    assert lfk1.shape == (6, 3) and len(ro1) == 4
+
+    # Closed-form ELM and gradient baselines (LS + ViT BP)
+    X_mlp = torch.randn(24, 10)
+    Ym = torch.eye(2)[torch.arange(24) % 2]
+    m_elm, _ = elm_mlp(X_mlp[:18], Ym[:18], X_mlp[18:], Ym[18:], hidden=(16, 16), seed=0)
+    m_ls, _, _ = ls_mlp(X_mlp[:12], Ym[:12], X_mlp[12:18], Ym[12:18], X_mlp[18:], Ym[18:], hidden=(16,), max_epochs=2)
+    assert 0.0 <= m_elm["acc"] <= 1.0 and 0.0 <= m_ls["acc"] <= 1.0
+
+    X_img = torch.randn(16, 8, 8, 3)
+    Yi = torch.eye(2)[torch.arange(16) % 2]
+    _, m_vit_bp, _, _ = bp_vit(X_img[:10], Yi[:10], X_img[10:13], Yi[10:13], X_img[13:], Yi[13:],
+                               patch_size=4, embed_dim=8, num_heads=2, n_layers=1, mlp_dim=8, max_epochs=2)
+    assert 0.0 <= m_vit_bp["acc"] <= 1.0

@@ -1,6 +1,21 @@
-"""Fast-Kernel Forward Projection v2 (FK-FP v2) — Team 8, Runtime Slayers."""
+"""Fast-Kernel Forward Projection v2 (FK-FP) — Team 8, Runtime Slayers."""
 
-from .baselines import Conv1dBP, Conv2dBP, MLPBP, bp_conv1d, bp_conv2d, bp_mlp
+from .baselines import (
+    Conv1dBP,
+    Conv2dBP,
+    MLPBP,
+    ViTBP,
+    bp_conv1d,
+    bp_conv2d,
+    bp_conv2d_tuned,
+    bp_mlp,
+    bp_vit,
+    elm_mlp,
+    ls_conv1d,
+    ls_conv2d,
+    ls_mlp,
+    ls_vit,
+)
 from .core import (
     Conditioner,
     FeatureStandardizer,
@@ -32,7 +47,7 @@ from .models import (
     train_vit_fp,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "Conditioner",
@@ -41,13 +56,17 @@ __all__ = [
     "FeatureStandardizer",
     "MLPBP",
     "StreamingRLS",
+    "ViTBP",
     "apply_zca",
     "bp_conv1d",
     "bp_conv2d",
+    "bp_conv2d_tuned",
     "bp_mlp",
+    "bp_vit",
     "compute_metrics",
     "concat_ones",
     "dual_ridge_loocv",
+    "elm_mlp",
     "estimate_rbf_gamma",
     "exact_readout",
     "fit_zca",
@@ -55,6 +74,9 @@ __all__ = [
     "forward_adaptive",
     "layernorm_apply",
     "load_dataset",
+    "ls_conv1d",
+    "ls_conv2d",
+    "ls_mlp",
     "make_Q",
     "make_U",
     "nystrom_rbf_head",

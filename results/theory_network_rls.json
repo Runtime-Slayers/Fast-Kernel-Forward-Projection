@@ -1,0 +1,10 @@
+{
+  "n_init": 5000,
+  "n_stream": 1000,
+  "head_only_rls_vs_batch_linf_fp64": 3.066991105526995e-15,
+  "init_5k_acc": 81.88,
+  "head_rls_6k_acc": 81.83,
+  "layer1_rls_frozen_downstream_acc": 81.69999999999999,
+  "full_batch_retrain_6k_acc": 81.84,
+  "layer1_drift_logit_linf": 0.18450203236592344
+}

@@ -18,10 +18,14 @@ data/
 *.tar.gz
 *.zip
 
-# Excluded document formats (per repository policy)
+# Excluded document & manuscript formats (code-only repository policy)
 *.pdf
 *.doc
 *.docx
+*.tex
+*.bib
+*.cls
+*.bst
 
 # LaTeX build artifacts
 *.aux

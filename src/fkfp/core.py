@@ -28,6 +28,10 @@ DEVICE = "cpu"
 # Metrics / helpers (identical protocol to base paper and user's benchmarks)
 # ---------------------------------------------------------------------------
 def compute_metrics(logits, y_onehot):
+    if torch.is_tensor(logits):
+        logits = logits.detach().cpu()
+    if torch.is_tensor(y_onehot):
+        y_onehot = y_onehot.detach().cpu()
     logits_np = np.nan_to_num(np.asarray(logits, dtype=np.float64), nan=0.0, posinf=50.0, neginf=-50.0)
     y_np = np.asarray(y_onehot, dtype=np.float64)
     y_true = np.argmax(y_np, axis=1)
@@ -111,13 +115,20 @@ class FeatureStandardizer:
     @torch.no_grad()
     def fit_stream(self, chunks, d):
         """chunks: iterable of (n_i, d) tensors (token matrices)."""
-        s1 = torch.zeros(d)
-        s2 = torch.zeros(d)
+        s1 = None
+        s2 = None
         n = 0
         for X in chunks:
-            s1 += X.sum(dim=0)
-            s2 += (X * X).sum(dim=0)
-            n += X.shape[0]
+            Xf = X.float()
+            if s1 is None:
+                s1 = torch.zeros(d, device=Xf.device, dtype=torch.float32)
+                s2 = torch.zeros(d, device=Xf.device, dtype=torch.float32)
+            s1 += Xf.sum(dim=0)
+            s2 += (Xf * Xf).sum(dim=0)
+            n += Xf.shape[0]
+        if s1 is None:
+            s1 = torch.zeros(d, dtype=torch.float32)
+            s2 = torch.zeros(d, dtype=torch.float32)
         mu = s1 / max(n, 1)
         var = (s2 / max(n, 1) - mu * mu).clamp(min=0.0)
         mean_var = float(var.mean().item())
@@ -153,7 +164,9 @@ def fit_zca_from_cov(raw_cov, mu, eps=0.05, shrink=0.5, power=0.25):
     """ZCA inverse-root from a precomputed raw covariance (memory-safe incremental path)."""
     d = raw_cov.shape[0]
     mean_eig = max(float(torch.trace(raw_cov).item()) / max(d, 1), 1e-6)
-    cov = (1.0 - shrink) * raw_cov + (shrink + eps) * mean_eig * torch.eye(d)
+    cov = (1.0 - shrink) * raw_cov + (shrink + eps) * mean_eig * torch.eye(
+        d, device=raw_cov.device, dtype=raw_cov.dtype
+    )
     evals, evecs = torch.linalg.eigh(cov)
     evals = torch.clamp(evals, min=0.5 * mean_eig)
     inv_p = (mean_eig ** power) * (evecs / (evals ** power).unsqueeze(0)) @ evecs.T
@@ -202,18 +215,18 @@ class Conditioner:
 # ---------------------------------------------------------------------------
 # 2. TARGET SYNTHESIS (calibrated, orthogonal U, label gain)
 # ---------------------------------------------------------------------------
-def make_Q(m_in, m_out, orthogonal=False, generator=None):
+def make_Q(m_in, m_out, orthogonal=False, generator=None, device=None):
     Q = torch.randn((m_in, m_out), generator=generator) / math.sqrt(max(m_in, 1))
     if orthogonal and m_out <= m_in:
         try:
-            Qr, _ = torch.linalg.qr(Q)  # orthonormal columns
-            Q = Qr / math.sqrt(max(m_out, 1))
+            Qr, _ = torch.linalg.qr(Q)  # orthonormal columns: Q^T Q = I_{m_out}, unit column norm matching N(0, 1/m_in)
+            Q = Qr
         except Exception:
             pass
-    return Q
+    return Q.to(device) if device is not None else Q
 
 
-def make_U(m_L, m_out, gain=1.0, orthogonal=True, generator=None):
+def make_U(m_L, m_out, gain=1.0, orthogonal=True, generator=None, device=None):
     U = torch.randn((m_L, m_out), generator=generator) / math.sqrt(max(m_L, 1))
     if orthogonal and m_L >= 2:
         try:
@@ -221,11 +234,12 @@ def make_U(m_L, m_out, gain=1.0, orthogonal=True, generator=None):
             U = Ur.T  # rows orthonormal (m_L, m_out)
         except Exception:
             pass
-    return U * gain
+    U = U * gain
+    return U.to(device) if device is not None else U
 
 
 def synthesize_targets(A_hat, Y, Q, U, g="tanh", label_gain=1.0, shift=0.0,
-                       variance_match=True):
+                       variance_match=True, return_gain=False):
     """Target potential. With variance_match=True the label term is rescaled so that
     std(tanh(Y U)) matches std(tanh(A_hat Q)) — an automatic, closed-form label gain
     (replaces the hand-tuned rho; rho=1/variance_match=False reproduces equal weighting)."""
@@ -241,9 +255,10 @@ def synthesize_targets(A_hat, Y, Q, U, g="tanh", label_gain=1.0, shift=0.0,
         else:
             gain = 1.0 if label_gain is None else label_gain
         Zt = ip + gain * lp + shift
-    else:
-        Zt = torch.sign(P) + label_gain * torch.sign(L) + shift
-    return Zt
+        return (Zt, gain) if return_gain else Zt
+    gain = 1.0 if label_gain is None else label_gain
+    Zt = torch.sign(P) + gain * torch.sign(L) + shift
+    return (Zt, gain) if return_gain else Zt
 
 
 # ---------------------------------------------------------------------------
@@ -348,7 +363,7 @@ def nystrom_rbf_head(A_hat, Z_tilde, lam=1.0, auto=True, M_max=1500):
     A_n = _l2_normalize_rows(A_c)
     M = min(N, M_max)
     g_perm = torch.Generator().manual_seed(42)
-    l_idx = torch.randperm(N, generator=g_perm)[:M]
+    l_idx = torch.randperm(N, generator=g_perm)[:M].to(A_hat.device)
     C = A_n[l_idx]
     g_base = estimate_rbf_gamma(A_n)
     gammas = [g_base * s for s in (0.5, 1.0, 2.0)] if auto else [g_base]
@@ -360,7 +375,7 @@ def nystrom_rbf_head(A_hat, Z_tilde, lam=1.0, auto=True, M_max=1500):
     best_gcv, best_sol = float("inf"), None
     for g_cand in gammas:
         K_cc = torch.exp(-g_cand * dist2_cc)
-        evals_c, evecs_c = torch.linalg.eigh(K_cc + 1e-4 * torch.eye(M))
+        evals_c, evecs_c = torch.linalg.eigh(K_cc + 1e-4 * torch.eye(M, device=A_hat.device, dtype=A_hat.dtype))
         evals_c = torch.clamp(evals_c, min=1e-5)
         K_inv_sqrt = (evecs_c / torch.sqrt(evals_c).unsqueeze(0)) @ evecs_c.T
         Phi = torch.exp(-g_cand * dist2_XC) @ K_inv_sqrt  # (N, M)
@@ -426,7 +441,7 @@ class StreamingRLS:
         self.z_mean = Z_tilde.mean(dim=0, keepdim=True)
         A_c = A_hat - self.mu_a
         Z_c = Z_tilde - self.z_mean
-        G = A_c.T @ A_c + lam * torch.eye(m)
+        G = A_c.T @ A_c + lam * torch.eye(m, device=A_hat.device, dtype=A_hat.dtype)
         self.P = torch.linalg.inv(G)
         self.W = self.P @ (A_c.T @ Z_c)
 
@@ -448,8 +463,8 @@ class StreamingRLS:
 # ---------------------------------------------------------------------------
 # 5. EXACT INVERTIBLE LOCAL READOUT
 # ---------------------------------------------------------------------------
-def exact_readout(Z, A_hat, Q, U, shift=0.0, delta=1e-3):
-    """Y_hat_l = artanh(clip(Z - shift - tanh(A_hat Q))) U^+ (zero-distortion readout)."""
-    R = Z - shift - torch.tanh(A_hat @ Q)
+def exact_readout(Z, A_hat, Q, U, shift=0.0, delta=1e-3, label_gain=1.0):
+    """Y_hat_l = artanh(clip((Z - shift - tanh(A_hat Q)) / rho)) U^+."""
+    R = (Z - shift - torch.tanh(A_hat @ Q)) / max(float(label_gain), 1e-6)
     R = torch.clamp(R, -1 + delta, 1 - delta)
     return torch.atanh(R) @ torch.linalg.pinv(U)

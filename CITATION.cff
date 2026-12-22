@@ -1,14 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the Fast-Kernel Forward Projection (FK-FP) repository and article."
+message: "If you use this software, please cite it as below."
+type: software
 title: "Fast-Kernel Forward Projection (FK-FP)"
-version: "2.1.0"
-date-released: "2026-12-18"
-license: "MIT"
-repository-code: "https://github.com/Runtime-Slayers/Fast-Kernel-Forward-Projection"
 authors:
   - family-names: "Boddu"
     given-names: "Saran"
-    affiliation: "Amrita Vishwa Vidyapeetham, Coimbatore, India"
+    orcid: "https://orcid.org/0009-0006-4010-050X"
+    affiliation: "Amrita School of Artificial Intelligence, Amrita Vishwa Vidyapeetham, Coimbatore"
   - family-names: "Killampalli"
     given-names: "Varshita"
     affiliation: "Amrita Vishwa Vidyapeetham, Coimbatore, India"
@@ -18,10 +16,16 @@ authors:
   - family-names: "Palakurthi"
     given-names: "Likith"
     affiliation: "Amrita Vishwa Vidyapeetham, Coimbatore, India"
+  - name: "B. Rajendra Reddy"
+  - name: "BRR1154"
+version: "2.1.0"
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/Runtime-Slayers/Fast-Kernel-Forward-Projection"
 keywords:
-  - forward-projection
-  - backpropagation-free learning
-  - kernel ridge regression
-  - generalized cross-validation
-  - recursive least squares
-  - deep learning
+  - "forward-projection"
+  - "backpropagation-free learning"
+  - "kernel ridge regression"
+  - "generalized cross-validation"
+  - "recursive least squares"
+  - "deep learning"

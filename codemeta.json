@@ -1,0 +1,68 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "Fast-Kernel Forward Projection (FK-FP)",
+  "description": "Fast-Kernel Forward Projection (FK-FP v1 & v2): Backpropagation-free closed-form deep learning with Adaptive Feature Conditioning, QR-orthogonalized tanh targets, Primal/Dual Kernel Switch (GCV/LOOCV), Nystrom RBF head, Projection Ensembling, and Streaming RLS — Team 8, Amrita Vishwa Vidyapeetham.",
+  "codeRepository": "https://github.com/Runtime-Slayers/Fast-Kernel-Forward-Projection",
+  "issueTracker": "https://github.com/Runtime-Slayers/Fast-Kernel-Forward-Projection/issues",
+  "version": "2.1.0",
+  "dateModified": "2026-12-22",
+  "dateCreated": "2026-12-22",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0006-4010-050X",
+      "givenName": "Saran",
+      "familyName": "Boddu",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Amrita School of Artificial Intelligence, Amrita Vishwa Vidyapeetham, Coimbatore"
+      }
+    },
+    {
+      "@type": "Person",
+      "givenName": "Varshita",
+      "familyName": "Killampalli",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Amrita Vishwa Vidyapeetham, Coimbatore, India"
+      }
+    },
+    {
+      "@type": "Person",
+      "givenName": "Sevita",
+      "familyName": "Vasantula",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Amrita Vishwa Vidyapeetham, Coimbatore, India"
+      }
+    },
+    {
+      "@type": "Person",
+      "givenName": "Likith",
+      "familyName": "Palakurthi",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Amrita Vishwa Vidyapeetham, Coimbatore, India"
+      }
+    },
+    {
+      "@type": "Person",
+      "name": "B. Rajendra Reddy"
+    },
+    {
+      "@type": "Person",
+      "name": "BRR1154"
+    }
+  ],
+  "license": "https://spdx.org/licenses/MIT",
+  "programmingLanguage": "Python",
+  "keywords": [
+    "forward-projection",
+    "backpropagation-free learning",
+    "kernel ridge regression",
+    "generalized cross-validation",
+    "recursive least squares",
+    "deep learning"
+  ]
+}

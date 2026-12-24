@@ -1,0 +1,4 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+BloodMNIST,1500,"FK-FP(E=3) vs FP (Base, E=3)",55,57,0.9247750936572267
+BloodMNIST,1500,"FK-FP(E=3) vs FP (Base+Pool, E=3)",45,74,0.009966324337995335
+BloodMNIST,1500,FK-FP(E=3) vs RF,452,48,1.9003335884496973e-83

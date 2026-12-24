@@ -1,0 +1,4 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+Promoters,9034,"FK-FP(E=3) vs FP (Base, E=3)",346,201,5.921244385650759e-10
+Promoters,9034,"FK-FP(E=3) vs FP (Base+Pool, E=3)",201,259,0.007800772267901544
+Promoters,9034,FK-FP(E=3) vs RF,1532,407,5.982653187341847e-153

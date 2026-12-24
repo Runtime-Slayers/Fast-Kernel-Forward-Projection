@@ -1,0 +1,17 @@
+{
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "torch": "2.11.0+cu130",
+  "cuda_available": true,
+  "device_name": "Tesla T4",
+  "device": "cuda",
+  "dtype": "float32",
+  "n_folds": 10,
+  "fewshot_reps": 5,
+  "data_dir": "/kaggle/input/datasets/saranboddu/fkfp-v2-referee-data",
+  "code_root": "/kaggle/input/datasets/saranboddu/fkfp-v2-referee-data/fkfp_code",
+  "out_dir": "/kaggle/working/q1_unified_results",
+  "started_at": "2026-12-23 18:26:48 UTC",
+  "finished_at": "2026-12-23 22:19:32 UTC",
+  "total_minutes": 232.73
+}

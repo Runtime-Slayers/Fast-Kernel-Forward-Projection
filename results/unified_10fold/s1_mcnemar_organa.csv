@@ -1,0 +1,4 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+OrganAMNIST,1500,"FK-FP(E=3) vs FP (Base, E=3)",106,74,0.020597045422768
+OrganAMNIST,1500,"FK-FP(E=3) vs FP (Base+Pool, E=3)",108,87,0.15189443947042955
+OrganAMNIST,1500,FK-FP(E=3) vs RF,496,27,8.965807162207583e-113

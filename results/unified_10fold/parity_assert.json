@@ -1,0 +1,26 @@
+[
+  {
+    "dataset": "Promoters",
+    "delta_auc_pct": 0.0,
+    "delta_acc_pct": 0.0,
+    "exact_match": true
+  },
+  {
+    "dataset": "PTBXL-MI",
+    "delta_auc_pct": 0.0,
+    "delta_acc_pct": 0.0,
+    "exact_match": true
+  },
+  {
+    "dataset": "BreastMNIST",
+    "delta_auc_pct": 0.0,
+    "delta_acc_pct": 0.0,
+    "exact_match": true
+  },
+  {
+    "dataset": "CIFAR10",
+    "delta_auc_pct": 0.0,
+    "delta_acc_pct": 0.0,
+    "exact_match": true
+  }
+]

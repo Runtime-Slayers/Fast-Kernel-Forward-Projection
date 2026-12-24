@@ -1,0 +1,395 @@
+{
+  "cxr": {
+    "Nc=5": {
+      "orig_cond": "fs",
+      "orig_scores": {
+        "ln": 0.5,
+        "fs": 0.8333333333333333,
+        "raw": 0.5
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "fallback": "raw_small_pool",
+        "N": 12,
+        "min_class_count": 4
+      }
+    },
+    "Nc=10": {
+      "orig_cond": "raw",
+      "orig_scores": {
+        "ln": 0.5,
+        "fs": 0.5,
+        "raw": 0.6666666666666666
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 24,
+        "scores": {
+          "ln": 1.0583333333333333,
+          "fs": 1.2935185185185185,
+          "raw": 1.3074074074074074
+        },
+        "selected": "raw"
+      }
+    },
+    "Nc=20": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": 0.9,
+        "fs": 0.6,
+        "raw": 0.6
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 48,
+        "scores": {
+          "ln": 1.4064814814814817,
+          "fs": 1.4013047138047137,
+          "raw": 1.4349326599326602
+        },
+        "selected": "raw"
+      }
+    },
+    "Nc=30": {
+      "orig_cond": "raw",
+      "orig_scores": {
+        "ln": 0.8,
+        "fs": 0.8,
+        "raw": 0.9
+      },
+      "patched_cond": "ln",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 72,
+        "scores": {
+          "ln": 1.5859375,
+          "fs": 1.2977430555555556,
+          "raw": 1.2335069444444444
+        },
+        "selected": "ln"
+      }
+    },
+    "Nc=50": {
+      "orig_cond": "raw",
+      "orig_scores": {
+        "ln": 0.8,
+        "fs": 0.8,
+        "raw": 1.0
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 120,
+        "scores": {
+          "ln": 1.2984635734635737,
+          "fs": 1.4547980825758604,
+          "raw": 1.5500678334011668
+        },
+        "selected": "raw"
+      }
+    }
+  },
+  "oct": {
+    "Nc=5": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "fallback": "raw_small_pool",
+        "N": 8,
+        "min_class_count": 4
+      }
+    },
+    "Nc=10": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "fallback": "raw_small_pool",
+        "N": 16,
+        "min_class_count": 8
+      }
+    },
+    "Nc=20": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 32,
+        "scores": {
+          "ln": 1.442020202020202,
+          "fs": 1.5915151515151515,
+          "raw": 1.8105050505050506
+        },
+        "selected": "raw"
+      }
+    },
+    "Nc=30": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "ln",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 48,
+        "scores": {
+          "ln": 1.7395833333333333,
+          "fs": 1.671875,
+          "raw": 1.703125
+        },
+        "selected": "ln"
+      }
+    },
+    "Nc=50": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "ln",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 80,
+        "scores": {
+          "ln": 1.7813938198553583,
+          "fs": 1.6700583367250035,
+          "raw": 1.6540340001878464
+        },
+        "selected": "ln"
+      }
+    }
+  },
+  "cifar2": {
+    "Nc=25": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "fs",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 40,
+        "scores": {
+          "ln": 1.260858189429618,
+          "fs": 1.3066457352171639,
+          "raw": 1.260858189429618
+        },
+        "selected": "fs"
+      }
+    },
+    "Nc=50": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "fs",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 80,
+        "scores": {
+          "ln": 1.6385888565375744,
+          "fs": 1.6909458063304215,
+          "raw": 1.6385888565375744
+        },
+        "selected": "fs"
+      }
+    },
+    "Nc=75": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "ln",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 120,
+        "scores": {
+          "ln": 1.7133333333333332,
+          "fs": 1.5091666666666665,
+          "raw": 1.7133333333333332
+        },
+        "selected": "ln"
+      }
+    },
+    "Nc=100": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "fs",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 160,
+        "scores": {
+          "ln": 1.583960970054611,
+          "fs": 1.5952733629183662,
+          "raw": 1.583960970054611
+        },
+        "selected": "fs"
+      }
+    }
+  },
+  "breast": {
+    "Nc=5": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "fallback": "raw_small_pool",
+        "N": 8,
+        "min_class_count": 4
+      }
+    },
+    "Nc=10": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "fallback": "raw_small_pool",
+        "N": 16,
+        "min_class_count": 8
+      }
+    },
+    "Nc=20": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "fs",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 32,
+        "scores": {
+          "ln": 1.4642424242424241,
+          "fs": 1.70989898989899,
+          "raw": 1.4515151515151514
+        },
+        "selected": "fs"
+      }
+    },
+    "Nc=40": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "ln",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 64,
+        "scores": {
+          "ln": 1.461484979666798,
+          "fs": 1.4041584677948313,
+          "raw": 1.3875901875901875
+        },
+        "selected": "ln"
+      }
+    }
+  },
+  "pneumonia": {
+    "Nc=5": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "fallback": "raw_small_pool",
+        "N": 8,
+        "min_class_count": 4
+      }
+    },
+    "Nc=10": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "raw",
+      "patched_meta": {
+        "fallback": "raw_small_pool",
+        "N": 16,
+        "min_class_count": 8
+      }
+    },
+    "Nc=20": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "ln",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 32,
+        "scores": {
+          "ln": 1.8268686868686868,
+          "fs": 1.781818181818182,
+          "raw": 1.5054545454545456
+        },
+        "selected": "ln"
+      }
+    },
+    "Nc=40": {
+      "orig_cond": "ln",
+      "orig_scores": {
+        "ln": NaN,
+        "fs": NaN,
+        "raw": NaN
+      },
+      "patched_cond": "fs",
+      "patched_meta": {
+        "n_splits": 3,
+        "N_used": 64,
+        "scores": {
+          "ln": 1.7794175521448248,
+          "fs": 1.7921553194280466,
+          "raw": 1.666574839302112
+        },
+        "selected": "fs"
+      }
+    }
+  }
+}

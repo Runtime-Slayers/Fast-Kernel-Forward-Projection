@@ -1,0 +1,170 @@
+{
+  "ecg5000": {
+    "dataset": "ECG5000",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 2,
+      "N_used": 450,
+      "scores": {
+        "ln": 1.648225881528026,
+        "fs": 1.8494623569217477,
+        "raw": 1.8502465977090465
+      },
+      "selected": "raw"
+    }
+  },
+  "breast": {
+    "dataset": "BreastMNIST",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 561,
+      "scores": {
+        "ln": 1.44193467139253,
+        "fs": 1.4939324023453793,
+        "raw": 1.5743194121397341
+      },
+      "selected": "raw"
+    }
+  },
+  "oct": {
+    "dataset": "OCT",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.756836367810152,
+        "fs": 1.7089147324385106,
+        "raw": 1.8148340427047314
+      },
+      "selected": "raw"
+    }
+  },
+  "cxr": {
+    "dataset": "CXR",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.4956716100217278,
+        "fs": 1.4311060922239165,
+        "raw": 1.6153854808942167
+      },
+      "selected": "raw"
+    }
+  },
+  "pneumonia": {
+    "dataset": "PneumoniaMNIST",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.900593380341343,
+        "fs": 1.9087936770052567,
+        "raw": 1.9160919538113592
+      },
+      "selected": "raw"
+    }
+  },
+  "organa": {
+    "dataset": "OrganAMNIST",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2002,
+      "scores": {
+        "ln": 1.3704472934369474,
+        "fs": 1.6987231512309995,
+        "raw": 1.8006776290360156
+      },
+      "selected": "raw"
+    }
+  },
+  "blood": {
+    "dataset": "BloodMNIST",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.4674271238772896,
+        "fs": 1.6450841609596891,
+        "raw": 1.722165503270083
+      },
+      "selected": "raw"
+    }
+  },
+  "cifar2": {
+    "dataset": "CIFAR2",
+    "best_cond": "ln",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.6868507825864423,
+        "fs": 1.6810232538621381,
+        "raw": 1.6868507825864423
+      },
+      "selected": "ln"
+    }
+  },
+  "ptbxl": {
+    "dataset": "PTBXL-MI",
+    "best_cond": "fs",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.8831358956426543,
+        "fs": 1.8860671603259658,
+        "raw": 1.8762271005843072
+      },
+      "selected": "fs"
+    }
+  },
+  "fmnist": {
+    "dataset": "FMNIST",
+    "best_cond": "ln",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.7576901800998845,
+        "fs": 1.742891004694254,
+        "raw": 1.7453864973237263
+      },
+      "selected": "ln"
+    }
+  },
+  "promoters": {
+    "dataset": "Promoters",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.625156319804627,
+        "fs": 1.5787894482104265,
+        "raw": 1.6765728037630716
+      },
+      "selected": "raw"
+    }
+  },
+  "cifar10": {
+    "dataset": "CIFAR10",
+    "best_cond": "raw",
+    "meta": {
+      "n_splits": 3,
+      "N_used": 2000,
+      "scores": {
+        "ln": 1.0349386404625422,
+        "fs": 1.063441488684596,
+        "raw": 1.1372149073294942
+      },
+      "selected": "raw"
+    }
+  }
+}

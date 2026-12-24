@@ -1,0 +1,4 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+PTBXL-MI,989,"FK-FP(E=3) vs FP (Base, E=3)",33,19,0.07039422106706228
+PTBXL-MI,989,"FK-FP(E=3) vs FP (Base+Pool, E=3)",24,19,0.542384011856484
+PTBXL-MI,989,FK-FP(E=3) vs RF,62,22,1.4655953475888016e-05

@@ -1,0 +1,4 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+PneumoniaMNIST,624,"FK-FP(E=3) vs FP (Base, E=3)",22,14,0.24298495403490966
+PneumoniaMNIST,624,"FK-FP(E=3) vs FP (Base+Pool, E=3)",19,15,0.6075913612730801
+PneumoniaMNIST,624,FK-FP(E=3) vs RF,28,27,1.0

@@ -1,0 +1,4 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+BreastMNIST,156,"FK-FP(E=3) vs FP (Base, E=3)",8,10,0.8145294189453125
+BreastMNIST,156,"FK-FP(E=3) vs FP (Base+Pool, E=3)",8,15,0.21003961563110352
+BreastMNIST,156,FK-FP(E=3) vs RF,10,10,1.0

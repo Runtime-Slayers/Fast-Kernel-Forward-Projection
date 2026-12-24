@@ -1,0 +1,3 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+CIFAR2,2000,"FK-FP(E=3) vs FP (Base, E=3)",92,94,0.9415748463707169
+CIFAR2,2000,FK-FP(E=3) vs RF,170,86,1.6677227874966284e-07

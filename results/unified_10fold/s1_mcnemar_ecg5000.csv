@@ -1,0 +1,4 @@
+dataset,n_test,pair,fk_only_right,base_only_right,p_mcnemar_exact
+ECG5000,4500,"FK-FP(E=3) vs FP (Base, E=3)",81,20,6.93092578965037e-10
+ECG5000,4500,"FK-FP(E=3) vs FP (Base+Pool, E=3)",60,26,0.00031699928227764087
+ECG5000,4500,FK-FP(E=3) vs RF,131,25,1.5318895672120165e-18
